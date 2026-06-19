@@ -1,0 +1,2243 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>项目管理台账</title>
+    <link rel="icon" href="/static/assets/app-icon.ico" />
+    <link rel="apple-touch-icon" href="/static/assets/app-icon.png" />
+    <link rel="stylesheet" href="/static/styles.css?v=20260619-rollback-cn-v30" />
+    <style>
+      html { font-size: 13px !important; }
+      body, button, input, select, textarea, table, dialog { font-size: 12px !important; }
+      .sidebar { width: 248px !important; background: #fff !important; border-right: 1px solid #e5e7eb !important; }
+      .brand-block { min-height: 78px !important; padding: 14px 20px !important; border-bottom: 1px solid #f0f2f5 !important; }
+      .brand-mark { width: 32px !important; height: 32px !important; border-radius: 999px !important; }
+      .brand-block h1 { font-size: 14px !important; font-weight: 700 !important; }
+      .brand-block p, .side-tab small, .sidebar-card, .sidebar-footer { display: none !important; }
+      .side-nav { padding: 16px 18px !important; gap: 5px !important; }
+      .side-nav::before { display: none !important; }
+      .side-tab { grid-template-columns: 24px minmax(0, 1fr) !important; min-height: 38px !important; padding: 8px 10px !important; border: 0 !important; border-radius: 8px !important; background: transparent !important; box-shadow: none !important; transform: none !important; }
+      .side-tab::before { width: 18px !important; height: 18px !important; border-radius: 0 !important; background: transparent !important; color: #0f172a !important; font-size: 16px !important; font-weight: 400 !important; transform: none !important; }
+      .side-tab[data-module="project"]::before { content: "⌂" !important; }
+      .side-tab[data-module="proposal"]::before { content: "立" !important; }
+      .side-tab[data-module="cost"]::before { content: "▤" !important; }
+      .side-tab[data-module="collection"]::before { content: "⌕" !important; }
+      .side-tab[data-module="invoice"]::before { content: "☷" !important; }
+      .side-tab span { font-size: 14px !important; font-weight: 400 !important; color: #0f172a !important; }
+      .side-tab:hover, .side-tab.active { background: #f3f4f6 !important; border: 0 !important; color: #0f172a !important; box-shadow: none !important; transform: none !important; }
+      .workspace { padding: 18px 22px 34px !important; }
+      .topbar { min-height: 46px !important; margin-bottom: 12px !important; }
+      .button, .icon-button, .row-action, .link-button, .tab { min-height: 30px !important; padding: 0 12px !important; border-radius: 8px !important; font-size: 12px !important; }
+      .metric-panel { border-radius: 14px !important; }
+      .panel-head, .project-dashboard-head { min-height: 76px !important; padding: 18px 24px 14px !important; }
+      .panel-head h3, .project-dashboard-head h3, .analysis-panel h3, .project-section-title h4 { font-size: 18px !important; line-height: 1.25 !important; }
+      .panel-head p, .project-dashboard-head p, .project-section-title span, .project-dashboard-footer, .metric-hero span, .metric-row span, .metric-hero small, .metric-row small { font-size: 11px !important; }
+      .metric-board { gap: 12px !important; padding: 14px 22px 16px !important; }
+      .metric-hero, .metric-row { min-height: 86px !important; padding: 14px 16px !important; border-radius: 13px !important; }
+      .metric-hero strong, .metric-row strong { font-size: 22px !important; line-height: 1.12 !important; }
+      .dashboard-grid, .project-dashboard-content, .analysis-row { gap: 10px !important; }
+      .analysis-panel, .project-category-panel { padding: 16px 18px !important; border-radius: 14px !important; }
+      .project-dashboard-footer { padding: 12px 24px !important; }
+      .filters { margin-top: 10px !important; padding: 10px 14px !important; border-radius: 14px 14px 0 0 !important; }
+      .tabs { gap: 7px !important; }
+      .tab { min-height: 28px !important; }
+      input, select, textarea { min-height: 32px !important; }
+      .ledger-table th, .project-category-table th, .category-stats-table th { height: 36px !important; padding: 0 10px !important; font-size: 11px !important; }
+      .ledger-table td, .project-category-table td, .category-stats-table td { min-height: 40px !important; padding: 8px 10px !important; font-size: 11px !important; line-height: 1.42 !important; }
+    </style>
+    <style>
+      :root { --pd-blue: #2563eb; --pd-blue-soft: #eff6ff; --pd-line: #d8e6f7; --pd-text: #10233f; --pd-muted: #5f7692; }
+      .software-shell { background: linear-gradient(180deg, #edf6ff 0, #f8fbff 210px, #f7f9fc 100%) !important; }
+      .sidebar { width: 238px !important; background: #fff !important; border-right: 1px solid #e5e7eb !important; }
+      .brand-block { min-height: 72px !important; padding: 12px 18px !important; border-bottom: 1px solid #f0f2f5 !important; gap: 10px !important; }
+      .brand-mark { width: 32px !important; height: 32px !important; border-radius: 999px !important; }
+      .brand-block h1 { font-size: 13px !important; font-weight: 700 !important; color: #0f172a !important; }
+      .brand-block p, .side-tab small, .sidebar-card, .sidebar-footer { display: none !important; }
+      .side-nav { padding: 12px 16px !important; gap: 4px !important; }
+      .side-nav::before { display: none !important; }
+      .side-tab { grid-template-columns: 22px minmax(0, 1fr) !important; min-height: 34px !important; padding: 7px 9px !important; border: 0 !important; border-radius: 8px !important; background: transparent !important; box-shadow: none !important; transform: translateZ(0) !important; transition: background 180ms ease, color 180ms ease, transform 180ms ease !important; }
+      .side-tab::before { width: 16px !important; height: 16px !important; border-radius: 0 !important; background: transparent !important; color: #0f172a !important; font-size: 14px !important; font-weight: 400 !important; transform: none !important; transition: color 180ms ease, transform 180ms ease !important; }
+      .side-tab[data-module="project"]::before { content: "\2302" !important; }
+      .side-tab[data-module="proposal"]::before { content: "立" !important; }
+      .side-tab[data-module="cost"]::before { content: "\25A4" !important; }
+      .side-tab[data-module="collection"]::before { content: "\2315" !important; }
+      .side-tab[data-module="invoice"]::before { content: "\2630" !important; }
+      .side-tab span { font-size: 13px !important; font-weight: 400 !important; color: #0f172a !important; }
+      .side-tab:hover { background: #f5f7fb !important; transform: translateX(2px) !important; }
+      .side-tab.active { background: #f2f5f9 !important; border: 0 !important; color: #0f172a !important; box-shadow: none !important; transform: none !important; }
+      .side-tab.active span { font-weight: 500 !important; }
+      .workspace { padding: 14px 18px 30px !important; transition: opacity 160ms ease, transform 160ms ease, filter 160ms ease !important; }
+      .workspace.is-switching-out .dashboard-grid, .workspace.is-switching-out .filters, .workspace.is-switching-out .table-shell { opacity: .48; transform: translateY(5px); filter: blur(.3px); }
+      .workspace.is-switching-in .dashboard-grid, .workspace.is-switching-in .filters, .workspace.is-switching-in .table-shell { animation: pdContentIn 180ms cubic-bezier(.16, 1, .3, 1); }
+      @keyframes pdContentIn { from { opacity: .55; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+      .topbar { min-height: 42px !important; margin-bottom: 10px !important; }
+      .button, .icon-button, .row-action, .link-button, .tab { min-height: 30px !important; padding: 0 12px !important; border-radius: 8px !important; font-size: 12px !important; }
+      .button.primary { background: var(--pd-blue) !important; border-color: var(--pd-blue) !important; }
+      .metric-panel, .analysis-panel, .filters, .table-shell { border-color: var(--pd-line) !important; box-shadow: 0 10px 28px rgba(37, 99, 235, .055) !important; }
+      .metric-panel { border-radius: 13px !important; }
+      .panel-head, .project-dashboard-head { min-height: 68px !important; padding: 15px 22px 12px !important; }
+      .panel-head h3, .project-dashboard-head h3, .analysis-panel h3, .project-section-title h4 { font-size: 17px !important; line-height: 1.22 !important; color: var(--pd-text) !important; }
+      .panel-head p, .project-dashboard-head p, .project-section-title span, .project-dashboard-footer, .metric-hero span, .metric-row span, .metric-hero small, .metric-row small { font-size: 10.5px !important; color: var(--pd-muted) !important; }
+      .metric-board { gap: 10px !important; padding: 12px 20px 14px !important; }
+      .metric-hero, .metric-row { min-height: 78px !important; padding: 12px 14px !important; border-radius: 12px !important; }
+      .metric-hero strong, .metric-row strong { font-size: 20px !important; line-height: 1.1 !important; }
+      .dashboard-grid, .project-dashboard-content, .analysis-row { gap: 9px !important; }
+      .analysis-panel, .project-category-panel { padding: 14px 16px !important; border-radius: 13px !important; }
+      .project-dashboard-footer { padding: 10px 22px !important; }
+      .filters { margin-top: 9px !important; padding: 9px 12px !important; border-radius: 13px 13px 0 0 !important; }
+      .tabs { gap: 7px !important; }
+      .tab { min-height: 28px !important; transition: background 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease !important; }
+      .tab.active { background: var(--pd-blue) !important; border-color: var(--pd-blue) !important; color: #fff !important; box-shadow: 0 8px 18px rgba(37,99,235,.14) !important; }
+      input, select, textarea { min-height: 31px !important; }
+      .table-header-sticky, .table-header-scroll { background: #f8fafc !important; }
+      .ledger-table th, .project-category-table th, .category-stats-table th { height: 34px !important; padding: 0 10px !important; font-size: 10.5px !important; color: #526377 !important; background: #f3f7fc !important; }
+      .ledger-table td, .project-category-table td, .category-stats-table td { min-height: 38px !important; padding: 7px 10px !important; font-size: 10.5px !important; line-height: 1.38 !important; }
+      .ledger-table tbody tr:hover td { background: #f8fbff !important; }
+      .row-action, .link-button { min-height: 28px !important; padding: 0 10px !important; }
+      @media (prefers-reduced-motion: reduce) { .workspace.is-switching-in .dashboard-grid, .workspace.is-switching-in .filters, .workspace.is-switching-in .table-shell { animation: none !important; } * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+    </style>
+    <style>
+      .sidebar { width: 178px !important; }
+      .brand-block {
+        min-height: 58px !important;
+        padding: 12px 16px !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+      .brand-mark { display: none !important; }
+      .brand-block h1 {
+        font-size: 13px !important;
+        white-space: nowrap !important;
+      }
+      .side-nav {
+        padding: 12px 10px !important;
+        gap: 3px !important;
+      }
+      .side-tab {
+        grid-template-columns: 20px minmax(0, 1fr) !important;
+        min-height: 32px !important;
+        padding: 6px 9px !important;
+      }
+      .side-tab::before {
+        width: 15px !important;
+        height: 15px !important;
+        font-size: 13px !important;
+      }
+      .side-tab span {
+        font-size: 12.5px !important;
+      }
+      .workspace {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+      }
+    </style>
+    <style>
+      :root {
+        --ui-caption: 11px;
+        --ui-small: 12px;
+        --ui-body: 13px;
+        --ui-title: 17px;
+        --ui-page-title: 18px;
+        --ui-number: 21px;
+        --ui-line: 1.45;
+      }
+
+      html,
+      body,
+      button,
+      input,
+      select,
+      textarea,
+      table,
+      dialog {
+        font-family: "SimSun", "宋体", serif !important;
+        font-size: var(--ui-body) !important;
+        line-height: var(--ui-line) !important;
+      }
+
+      .sidebar {
+        width: 156px !important;
+      }
+
+      .brand-block {
+        min-height: 52px !important;
+        padding: 10px 14px !important;
+      }
+
+      .brand-block h1 {
+        font-size: var(--ui-small) !important;
+        line-height: 1.35 !important;
+      }
+
+      .side-nav {
+        padding: 10px 8px !important;
+      }
+
+      .side-tab {
+        grid-template-columns: 18px minmax(0, 1fr) !important;
+        min-height: 30px !important;
+        padding: 5px 8px !important;
+      }
+
+      .side-tab::before {
+        width: 14px !important;
+        height: 14px !important;
+        font-size: 12px !important;
+      }
+
+      .side-tab span {
+        font-size: var(--ui-small) !important;
+        line-height: 1.25 !important;
+      }
+
+      .workspace {
+        padding: 12px 14px 28px !important;
+      }
+
+      .topbar {
+        min-height: 40px !important;
+        margin-bottom: 8px !important;
+      }
+
+      .button,
+      .icon-button,
+      .row-action,
+      .link-button,
+      .tab {
+        min-height: 30px !important;
+        padding: 0 11px !important;
+        font-size: var(--ui-small) !important;
+        line-height: 1.2 !important;
+      }
+
+      .project-eyebrow,
+      .panel-head > span,
+      .project-section-title span,
+      .project-dashboard-footer,
+      .metric-hero span,
+      .metric-row span,
+      .metric-hero small,
+      .metric-row small,
+      .table-toolbar,
+      .empty-state {
+        font-size: var(--ui-caption) !important;
+        line-height: 1.4 !important;
+      }
+
+      .project-dashboard-head,
+      .panel-head {
+        min-height: 64px !important;
+        padding: 14px 20px 11px !important;
+      }
+
+      .project-dashboard-head h3,
+      .panel-head h3 {
+        font-size: var(--ui-page-title) !important;
+        line-height: 1.25 !important;
+        font-weight: 600 !important;
+      }
+
+      .project-dashboard-head p,
+      .panel-head p {
+        margin-top: 5px !important;
+        font-size: var(--ui-small) !important;
+        line-height: 1.45 !important;
+      }
+
+      .project-section-title h4,
+      .analysis-panel h3,
+      .dialog-head h2 {
+        font-size: var(--ui-title) !important;
+        line-height: 1.25 !important;
+        font-weight: 600 !important;
+      }
+
+      .metric-board {
+        gap: 9px !important;
+        padding: 11px 18px 13px !important;
+      }
+
+      .metric-hero,
+      .metric-row {
+        min-height: 74px !important;
+        padding: 11px 13px !important;
+      }
+
+      .metric-hero strong,
+      .metric-row strong {
+        font-size: var(--ui-number) !important;
+        line-height: 1.1 !important;
+        font-weight: 600 !important;
+      }
+
+      .project-category-panel,
+      .analysis-panel {
+        padding: 13px 15px !important;
+      }
+
+      .project-section-title {
+        margin-bottom: 10px !important;
+      }
+
+      .project-dashboard-footer {
+        padding: 9px 20px !important;
+      }
+
+      .filters {
+        margin-top: 8px !important;
+        padding: 8px 11px !important;
+      }
+
+      input,
+      select,
+      textarea {
+        min-height: 30px !important;
+        padding: 0 10px !important;
+        font-size: var(--ui-small) !important;
+      }
+
+      textarea {
+        padding-top: 8px !important;
+      }
+
+      .ledger-table th,
+      .project-category-table th,
+      .category-stats-table th {
+        height: 32px !important;
+        padding: 0 9px !important;
+        font-size: var(--ui-small) !important;
+        line-height: 1.3 !important;
+        font-weight: 600 !important;
+      }
+
+      .ledger-table td,
+      .project-category-table td,
+      .category-stats-table td {
+        min-height: 36px !important;
+        padding: 6px 9px !important;
+        font-size: var(--ui-small) !important;
+        line-height: 1.35 !important;
+      }
+
+      .row-actions {
+        gap: 6px !important;
+      }
+
+      .dialog-head {
+        padding: 18px 22px 12px !important;
+      }
+
+      .form-grid {
+        gap: 10px !important;
+        padding: 16px 22px !important;
+      }
+
+      .form-grid label,
+      .form-section span {
+        font-size: var(--ui-small) !important;
+      }
+
+      .path-control {
+        grid-template-columns: minmax(0, 1fr) 112px !important;
+      }
+    </style>
+    <style>
+      /* Impeccable-style final pass: compact, consistent, and calm. */
+      :root {
+        --sidebar-width: 148px !important;
+        --app-font: "SimSun", "宋体", serif;
+        --font-caption: 11px;
+        --font-body: 12px;
+        --font-title: 16px;
+        --font-page: 18px;
+        --line-soft: #d7e6f8;
+        --panel-bg: #fff;
+        --blue: #2563eb;
+        --blue-deep: #0b3f79;
+      }
+
+      html,
+      body,
+      button,
+      input,
+      select,
+      textarea,
+      table,
+      dialog {
+        font-family: var(--app-font) !important;
+        font-size: var(--font-body) !important;
+        line-height: 1.38 !important;
+      }
+
+      .sidebar {
+        width: var(--sidebar-width) !important;
+        flex: 0 0 var(--sidebar-width) !important;
+      }
+
+      .brand-block {
+        min-height: 48px !important;
+        padding: 10px 12px !important;
+      }
+
+      .brand-block h1 {
+        font-size: 12px !important;
+        line-height: 1.25 !important;
+      }
+
+      .side-nav {
+        padding: 10px 8px !important;
+        gap: 2px !important;
+      }
+
+      .side-tab {
+        min-height: 30px !important;
+        padding: 5px 8px !important;
+        gap: 7px !important;
+        border-radius: 8px !important;
+        transition: background-color 160ms ease, color 160ms ease, transform 160ms ease !important;
+      }
+
+      .side-tab span {
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+      }
+
+      .side-tab:hover {
+        transform: translateX(1px) !important;
+      }
+
+      .workspace {
+        padding: 12px 18px 26px !important;
+      }
+
+      .topbar {
+        min-height: 38px !important;
+        margin-bottom: 8px !important;
+      }
+
+      .button,
+      .icon-button,
+      .row-action,
+      .link-button,
+      .tab {
+        min-height: 28px !important;
+        padding: 0 10px !important;
+        border-radius: 8px !important;
+        font-size: var(--font-body) !important;
+      }
+
+      .metric-panel,
+      .analysis-panel,
+      .filters,
+      .table-shell {
+        border-color: var(--line-soft) !important;
+        box-shadow: 0 8px 22px rgba(37, 99, 235, .055) !important;
+      }
+
+      .project-ledger-dashboard {
+        border-radius: 13px !important;
+        overflow: hidden !important;
+      }
+
+      .project-dashboard-head,
+      .panel-head {
+        min-height: 54px !important;
+        padding: 12px 18px 10px !important;
+      }
+
+      .project-dashboard-head h3,
+      .panel-head h3 {
+        font-size: var(--font-page) !important;
+        line-height: 1.22 !important;
+      }
+
+      .project-dashboard-head p,
+      .panel-head p,
+      .project-eyebrow,
+      .project-section-title span,
+      .project-dashboard-footer,
+      .table-toolbar p,
+      .table-toolbar span {
+        font-size: var(--font-caption) !important;
+        line-height: 1.35 !important;
+      }
+
+      .dashboard-grid {
+        gap: 8px !important;
+      }
+
+      .project-category-panel {
+        margin-top: 0 !important;
+        padding: 12px 14px 10px !important;
+        border-radius: 12px !important;
+      }
+
+      .project-section-title {
+        min-height: 22px !important;
+        margin-bottom: 7px !important;
+      }
+
+      .project-section-title h4,
+      .analysis-panel h3,
+      .dialog-head h2 {
+        font-size: var(--font-title) !important;
+        line-height: 1.25 !important;
+      }
+
+      .project-category-table {
+        margin-top: 4px !important;
+        border-radius: 10px !important;
+        overflow: hidden !important;
+        font-size: var(--font-body) !important;
+      }
+
+      .project-category-row {
+        min-height: 31px !important;
+        padding: 0 10px !important;
+        gap: 8px !important;
+        font-size: var(--font-body) !important;
+        line-height: 1.32 !important;
+      }
+
+      .project-category-row.header {
+        min-height: 32px !important;
+        background: #eaf3ff !important;
+        color: var(--blue-deep) !important;
+        font-weight: 600 !important;
+      }
+
+      .project-category-row .number {
+        font-size: var(--font-body) !important;
+      }
+
+      .project-dashboard-footer {
+        padding: 7px 18px !important;
+        border-top: 1px solid var(--line-soft) !important;
+      }
+
+      .filters {
+        margin-top: 8px !important;
+        padding: 8px 10px 9px !important;
+        border-radius: 12px 12px 0 0 !important;
+        background: linear-gradient(180deg, #fff 0%, #f9fbff 100%) !important;
+      }
+
+      .table-shell {
+        border-radius: 0 0 12px 12px !important;
+        overflow: hidden !important;
+      }
+
+      .table-header-sticky::before {
+        height: 12px !important;
+        top: -12px !important;
+        background: linear-gradient(180deg, rgba(249, 251, 255, .88), #f8fafc) !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+
+      .ledger-table th,
+      .ledger-table td,
+      .project-category-table th,
+      .project-category-table td,
+      .category-stats-table th,
+      .category-stats-table td {
+        font-size: var(--font-body) !important;
+      }
+
+      .ledger-table th {
+        height: 32px !important;
+        padding: 0 10px !important;
+      }
+
+      .ledger-table td {
+        min-height: 36px !important;
+        padding: 7px 10px !important;
+        line-height: 1.34 !important;
+      }
+
+      .bottom-scroll {
+        left: calc(var(--sidebar-width) + 18px) !important;
+      }
+
+      .dialog-head {
+        padding: 16px 20px 10px !important;
+      }
+
+      .form-grid {
+        padding: 14px 20px !important;
+        gap: 9px !important;
+      }
+
+      .form-grid label,
+      .form-section span {
+        font-size: var(--font-body) !important;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .side-tab,
+        .workspace,
+        .tab,
+        .button,
+        .row-action,
+        .link-button {
+          transition: none !important;
+        }
+      }
+    </style>
+    <style>
+      /* Final table/sticky correction: stats match project table; filters + header stay pinned. */
+      .analysis-row {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+        margin-bottom: 8px !important;
+      }
+
+      .analysis-row .analysis-panel:first-child {
+        display: none !important;
+      }
+
+      .analysis-row .category-panel {
+        padding: 0 !important;
+        border-radius: 13px !important;
+        background: #fff !important;
+        overflow: hidden !important;
+      }
+
+      .analysis-row .category-panel .panel-head {
+        min-height: 48px !important;
+        padding: 11px 18px 9px !important;
+        border-bottom: 1px solid var(--line-soft) !important;
+        background: #fff !important;
+      }
+
+      .analysis-row .category-panel .panel-head h3 {
+        font-size: 16px !important;
+        line-height: 1.25 !important;
+      }
+
+      .analysis-row .category-panel .panel-head span {
+        font-size: 11px !important;
+      }
+
+      .analysis-row .category-stats {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 12px 14px 14px !important;
+        display: grid !important;
+        gap: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: #fff !important;
+      }
+
+      .analysis-row .category-row {
+        width: 100% !important;
+        min-height: 34px !important;
+        padding: 0 12px !important;
+        gap: 10px !important;
+        align-items: center !important;
+        border-bottom: 1px solid #eaf1fb !important;
+        background: #fff !important;
+        font-size: 12px !important;
+        line-height: 1.3 !important;
+      }
+
+      .analysis-row .category-row.header {
+        min-height: 36px !important;
+        border-bottom: 0 !important;
+        border-radius: 10px 10px 0 0 !important;
+        background: #eaf3ff !important;
+        color: var(--blue-deep) !important;
+        font-weight: 600 !important;
+      }
+
+      .analysis-row .category-row:last-child {
+        border-bottom: 0 !important;
+        border-radius: 0 0 10px 10px !important;
+      }
+
+      .analysis-row .category-row.finance {
+        grid-template-columns: minmax(180px, 1.45fr) 70px repeat(5, minmax(96px, 1fr)) !important;
+      }
+
+      .analysis-row .category-row.cost-finance {
+        grid-template-columns: minmax(190px, 1.5fr) 70px repeat(4, minmax(118px, 1fr)) !important;
+      }
+
+      .analysis-row .category-row .number {
+        text-align: right !important;
+        font-size: 12px !important;
+      }
+
+      .filters {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 70 !important;
+        border-bottom: 1px solid #dbe8f8 !important;
+        box-shadow: 0 8px 18px rgba(37, 99, 235, .06) !important;
+      }
+
+      .table-shell {
+        overflow: visible !important;
+      }
+
+      .table-header-sticky {
+        position: sticky !important;
+        top: var(--filters-sticky-height) !important;
+        z-index: 65 !important;
+        background: #f8fafc !important;
+        border-top: 0 !important;
+        border-bottom: 1px solid #e4edf8 !important;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, .045) !important;
+      }
+
+      .table-header-sticky::before {
+        height: 10px !important;
+        top: -10px !important;
+        background: linear-gradient(180deg, #f9fbff 0%, #f8fafc 100%) !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+
+      .table-header-scroll {
+        background: #f8fafc !important;
+      }
+
+      .ledger-table th:nth-last-child(2),
+      .ledger-table td:nth-last-child(2),
+      .ledger-table th:last-child,
+      .ledger-table td:last-child {
+        background: #fff !important;
+        background-clip: padding-box !important;
+        overflow: visible !important;
+      }
+
+      .ledger-table thead th:nth-last-child(2),
+      .ledger-table thead th:last-child {
+        z-index: 72 !important;
+        background: #f8fafc !important;
+      }
+
+      .ledger-table tbody td:nth-last-child(2) {
+        z-index: 18 !important;
+        box-shadow: -1px 0 0 #e8eef7, -10px 0 14px rgba(255, 255, 255, .92) !important;
+      }
+
+      .ledger-table tbody td:last-child {
+        z-index: 19 !important;
+      }
+
+      .ledger-table th:nth-last-child(2)::before,
+      .ledger-table td:nth-last-child(2)::before {
+        left: -16px !important;
+        width: 16px !important;
+        background: linear-gradient(90deg, rgba(255,255,255,0), #fff 82%) !important;
+      }
+
+      .ledger-table thead th:nth-last-child(2)::before {
+        background: linear-gradient(90deg, rgba(248,250,252,0), #f8fafc 82%) !important;
+      }
+
+      .ledger-table th:nth-last-child(2)::after,
+      .ledger-table td:nth-last-child(2)::after,
+      .ledger-table th:last-child::before,
+      .ledger-table td:last-child::before {
+        background: inherit !important;
+      }
+
+      .row-actions {
+        justify-content: center !important;
+        gap: 7px !important;
+      }
+
+      .row-action,
+      .link-button {
+        min-height: 28px !important;
+        padding: 0 10px !important;
+      }
+    </style>
+    <style>
+      /* Runtime table fixes: invoice tables do not use sticky operation columns. */
+      .category-row.invoice-finance {
+        grid-template-columns: minmax(180px, 1.25fr) repeat(6, minmax(118px, 1fr)) !important;
+      }
+
+      .ledger-table.no-sticky-actions th:nth-last-child(2),
+      .ledger-table.no-sticky-actions td:nth-last-child(2),
+      .ledger-table.no-sticky-actions th:last-child,
+      .ledger-table.no-sticky-actions td:last-child {
+        position: static !important;
+        right: auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        z-index: auto !important;
+        box-shadow: none !important;
+      }
+
+      .ledger-table.no-sticky-actions th:nth-last-child(2)::before,
+      .ledger-table.no-sticky-actions td:nth-last-child(2)::before,
+      .ledger-table.no-sticky-actions th:nth-last-child(2)::after,
+      .ledger-table.no-sticky-actions td:nth-last-child(2)::after,
+      .ledger-table.no-sticky-actions th:last-child::before,
+      .ledger-table.no-sticky-actions td:last-child::before {
+        display: none !important;
+      }
+
+      .ledger-table:not(.no-sticky-actions):not(.sticky-last-only) th:nth-last-child(2),
+      .ledger-table:not(.no-sticky-actions):not(.sticky-last-only) td:nth-last-child(2) {
+        width: calc(var(--folder-column-width) + 8px) !important;
+        min-width: calc(var(--folder-column-width) + 8px) !important;
+        box-shadow: -18px 0 18px rgba(255, 255, 255, .96), -1px 0 0 #e8eef7 !important;
+      }
+
+      .ledger-table:not(.no-sticky-actions) th:last-child,
+      .ledger-table:not(.no-sticky-actions) td:last-child {
+        width: var(--actions-column-width) !important;
+        min-width: var(--actions-column-width) !important;
+      }
+    </style>
+    <style>
+      .side-tab[data-module="contract"]::before { content: "合" !important; }
+      .side-tab[data-module="proposal"]::before { content: "立" !important; }
+      .software-shell:not([data-module="contract"]) .contract-panel { display: none !important; }
+      .software-shell[data-module="contract"] .project-panel,
+      .software-shell[data-module="contract"] .cost-panel,
+      .software-shell[data-module="contract"] .collection-panel,
+      .software-shell[data-module="contract"] .invoice-panel {
+        display: none !important;
+      }
+      .software-shell[data-module="proposal"] .project-panel,
+      .software-shell[data-module="proposal"] .contract-panel,
+      .software-shell[data-module="proposal"] .collection-panel,
+      .software-shell[data-module="proposal"] .invoice-panel {
+        display: none !important;
+      }
+      .software-shell[data-module="proposal"] .cost-panel {
+        display: block !important;
+      }
+      .software-shell[data-module="contract"] .analysis-row {
+        grid-template-columns: 1fr !important;
+        align-items: start !important;
+      }
+      .software-shell[data-module="contract"] .analysis-row .analysis-panel:first-child {
+        display: none !important;
+      }
+      .software-shell[data-module="contract"] .analysis-row .category-panel {
+        grid-column: 1 / -1 !important;
+      }
+      .software-shell[data-module="contract"] .analysis-row .category-stats.contract-owner-stats {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        grid-template-columns: none !important;
+        column-gap: 0 !important;
+        row-gap: 0 !important;
+      }
+      .software-shell[data-module="contract"] .analysis-row .category-stats.contract-owner-stats .contract-owner-table {
+        width: 100% !important;
+        min-width: 100% !important;
+      }
+      .software-shell[data-module="contract"] .analysis-row .category-stats.contract-owner-stats .contract-owner-row {
+        display: grid !important;
+        grid-template-columns: minmax(260px, 1.35fr) minmax(120px, .35fr) minmax(280px, 1fr) !important;
+      }
+    </style>
+    </head>
+  <body>
+    <div class="software-shell" data-module="project">
+<aside class="sidebar">
+        <div class="brand-block">
+          <div class="brand-mark"><img src="/static/assets/app-icon.png" alt="" /></div>
+          <div>
+            <h1>项目管理台账</h1>
+            <p>合同 · 项目 · 立项 · 成本 · 开票</p>
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <strong id="activeModuleName">项目台账</strong>
+          <span>合同、项目、立项、成本、开票一体管理</span>
+        </div>
+
+        <nav class="side-nav" aria-label="台账模块">
+          <button class="side-tab" data-module="contract" type="button">
+            <span>合同台账</span>
+            <small>编号、名称、附件</small>
+          </button>
+          <button class="side-tab active" data-module="project" type="button">
+            <span>项目台账</span>
+            <small>合同、状态、资料</small>
+          </button>
+          <button class="side-tab" data-module="proposal" type="button">
+            <span>立项台账</span>
+            <small>预算、立项、盈亏</small>
+          </button>
+          <button class="side-tab" data-module="cost" type="button">
+            <span>成本台账</span>
+            <small>预算、成本、盈亏</small>
+          </button>
+          <button class="side-tab" data-module="invoice" type="button">
+            <span>开票台账</span>
+            <small>结算、开票、待开票</small>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span>本地桌面版</span>
+          <strong>Excel 可导入导出</strong>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div class="actions">
+            <button id="importBtn" class="button secondary">导入模板</button>
+            <button id="importFileBtn" class="button secondary">选择导入</button>
+            <button id="exportBtn" class="button secondary">导出Excel</button>
+            <input id="importFileInput" type="file" accept=".xlsx,.xlsm,.xls,.csv,.json,.html" hidden />
+          </div>
+        </header>
+
+        <section class="dashboard-grid" aria-label="分项统计">
+          <div class="metric-panel contract-panel">
+            <div class="panel-head">
+              <div>
+                <h3>合同台账</h3>
+              </div>
+              <span id="contractRecordText">合同 0 条</span>
+            </div>
+            <div class="metric-board">
+              <div class="metric-hero">
+                <span>合同数量</span>
+                <strong id="contractTotal">0</strong>
+                <small>合同台账记录数</small>
+              </div>
+              <div class="metric-list">
+                <div class="metric-row">
+                  <span>合同类型</span>
+                  <strong id="contractTypeCount">0</strong>
+                  <small>按合同类型汇总</small>
+                </div>
+                <div class="metric-row">
+                  <span>发包单位</span>
+                  <strong id="contractOwnerCount">0</strong>
+                  <small>按发包单位汇总</small>
+                </div>
+                <div class="metric-row">
+                  <span>缺附件</span>
+                  <strong id="contractFolderMissing">0</strong>
+                  <small>未填写合同附件路径</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-panel project-panel project-ledger-dashboard">
+            <div class="project-dashboard-head">
+              <div>
+                <div class="project-eyebrow">项目智能台账 · 蓝白看板</div>
+                <h3>项目台账数据总览</h3>
+              </div>
+            </div>
+
+            <section class="project-category-panel">
+              <div class="project-section-title">
+                <h4>项目汇总</h4>
+              </div>
+              <div id="projectCategoryTable" class="project-category-table"></div>
+            </section>
+          </div>
+
+          <div class="metric-panel cost-panel">
+            <div class="panel-head">
+              <div>
+                <h3>成本台账</h3>
+              </div>
+              <span id="costRecordText">已录成本 0 条</span>
+            </div>
+            <div class="metric-board">
+              <div class="metric-hero cost-hero">
+                <span>成本金额</span>
+                <strong id="costAmount">0</strong>
+                <small>独立成本台账合计</small>
+              </div>
+              <div class="metric-list">
+                <div class="metric-row">
+                  <span>预算金额</span>
+                  <strong id="budgetAmount">0</strong>
+                  <small>成本预算金额合计</small>
+                </div>
+                <div class="metric-row">
+                  <span>成本盈亏</span>
+                  <strong id="costProfitAmount">0</strong>
+                  <small>预算减成本</small>
+                </div>
+                <div class="metric-row">
+                  <span>盈亏率</span>
+                  <strong id="profitRate">0%</strong>
+                  <small>盈亏 / 预算</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-panel collection-panel">
+            <div class="panel-head">
+              <div>
+                <h3>收款台账</h3>
+                <span>按项目台账中的开票金额与未收款金额计算回款</span>
+              </div>
+              <span id="collectionRecordText">未收 0 条</span>
+            </div>
+            <div class="metric-board">
+              <div class="metric-hero collection-hero">
+                <span>已收款金额</span>
+                <strong id="paidAmount">0</strong>
+                <small>开票金额减未收款</small>
+              </div>
+              <div class="metric-list">
+                <div class="metric-row">
+                  <span>应收金额</span>
+                  <strong id="receivableAmount">0</strong>
+                  <small>已登记开票金额</small>
+                </div>
+                <div class="metric-row">
+                  <span>未收款金额</span>
+                  <strong id="unpaidAmount">0</strong>
+                  <small>后续补充录入</small>
+                </div>
+                <div class="metric-row ratio-row">
+                  <span>回款率</span>
+                  <strong id="collectionRate">0%</strong>
+                  <small>已收 / 应收</small>
+                </div>
+                <div class="metric-row ratio-row">
+                  <span>未收项目</span>
+                  <strong id="unpaidRecords">0</strong>
+                  <small>存在未收款金额</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-panel invoice-panel">
+            <div class="panel-head">
+              <div>
+                <h3>开票台账</h3>
+              </div>
+              <span id="invoiceRecordText">开票 0 条</span>
+            </div>
+            <div class="metric-board">
+              <div class="metric-hero invoice-hero">
+                <span>开票金额</span>
+                <strong id="invoiceAmount">0</strong>
+                <small>已登记开票金额</small>
+              </div>
+              <div class="metric-list">
+                <div class="metric-row">
+                  <span>结算金额</span>
+                  <strong id="settleAmount">0</strong>
+                  <small>已登记结算金额</small>
+                </div>
+                <div class="metric-row">
+                  <span>待开票金额</span>
+                  <strong id="pendingInvoiceAmount">0</strong>
+                  <small>结算减已开票</small>
+                </div>
+                <div class="metric-row ratio-row">
+                  <span>开票率</span>
+                  <strong id="invoiceRate">0%</strong>
+                  <small>开票 / 结算</small>
+                </div>
+                <div class="metric-row ratio-row">
+                  <span>已结算项目</span>
+                  <strong id="settledRecords">0</strong>
+                  <small>存在结算金额</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="analysis-row">
+          <div class="analysis-panel">
+            <div class="panel-head">
+              <h3>状态统计</h3>
+              <span>点击状态可筛选</span>
+            </div>
+            <div id="statusStats" class="status-stats"></div>
+          </div>
+          <div class="analysis-panel category-panel">
+            <div class="panel-head">
+              <h3 id="categoryStatsTitle">分类金额统计</h3>
+              <div class="category-panel-action">
+                <span id="categoryStatsHint">按当前筛选汇总</span>
+              </div>
+            </div>
+            <div id="categoryStats" class="category-stats"></div>
+          </div>
+        </section>
+
+        <section class="filters">
+          <div class="filter-top-row">
+            <div id="categoryTabs" class="tabs"></div>
+            <div class="filter-actions">
+              <button id="newBtn" class="button primary">新增项目</button>
+              <button id="batchCancelBtn" class="button secondary" hidden>取消</button>
+              <button id="batchDeleteBtn" class="button danger">批量删除</button>
+            </div>
+          </div>
+          <div class="filter-row">
+            <input id="searchInput" class="search" placeholder="搜索项目名称、编号、负责人、镇区、路径" />
+            <select id="unitFilter" class="select-filter" aria-label="单位筛选">
+              <option value="">全部单位</option>
+            </select>
+            <select id="statusFilter">
+              <option value="">全部状态</option>
+              <option value="未开工">未开工</option>
+              <option value="已开工">已开工</option>
+              <option value="已完工">已完工</option>
+              <option value="已验收">已验收</option>
+              <option value="已送审">已送审</option>
+              <option value="已结算">已结算</option>
+            </select>
+            <div id="statusCheckTabs" class="status-check-tabs" aria-label="状态筛选"></div>
+            <button id="resetFiltersBtn" class="button ghost" type="button">重置筛选</button>
+          </div>
+        </section>
+
+        <main class="table-shell">
+          <div class="table-toolbar">
+            <div>
+              <h3 id="tableTitle">项目台账明细</h3>
+              <p id="tableDescription">登记信息和资料文件夹</p>
+            </div>
+            <span id="tableCount">0 条</span>
+          </div>
+          <div class="table-header-sticky">
+            <div id="tableHeaderScroll" class="table-header-scroll">
+              <table id="tableHeaderTable" class="ledger-table"></table>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table id="tableBodyTable" class="ledger-table">
+              <tbody id="projectRows"></tbody>
+            </table>
+          </div>
+          <div id="bottomScroll" class="bottom-scroll" aria-label="横向滚动条" hidden>
+            <div id="bottomScrollInner" class="bottom-scroll-inner"></div>
+          </div>
+          <div id="emptyState" class="empty" hidden>没有找到项目</div>
+        </main>
+      </div>
+    </div>
+
+    <dialog id="contractDialog">
+      <form id="contractForm" method="dialog">
+        <div class="dialog-head">
+          <div>
+            <h2 id="contractDialogTitle">新增合同</h2>
+            <p id="contractDialogStatus">合同保存后，可作为其他台账里的合同名称来源</p>
+          </div>
+          <button type="button" id="closeContractDialogBtn" class="icon-button">关闭</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-section"><span>合同信息</span></div>
+          <input name="seq" type="hidden" />
+          <label>合同编号<input name="contract_no" /></label>
+          <label>合同类型<input name="contract_type" /></label>
+          <label>发包单位<input name="owner_unit" /></label>
+          <label>分包单位<input name="subcontractor" /></label>
+          <label>签订日期<input name="signing_date" type="date" /></label>
+          <label>合同金额（元）<input name="contract_amount" type="number" step="0.01" /></label>
+          <label class="wide">合同名称<input name="contract_name" required /></label>
+
+          <div class="form-section"><span>合同附件</span></div>
+          <label class="wide path-field">
+            <span>附件路径</span>
+            <div class="path-control">
+              <input name="folder_path" placeholder="可粘贴路径，或点击右侧选择附件" />
+              <button type="button" id="selectContractFolderBtn" class="button secondary">选择附件</button>
+            </div>
+          </label>
+        </div>
+
+        <div class="dialog-actions">
+          <div class="spacer"></div>
+          <button type="button" id="contractOpenFolderBtn" class="button secondary">打开附件</button>
+          <button type="submit" class="button primary">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="projectDialog">
+      <form id="projectForm" method="dialog">
+        <div class="dialog-head">
+          <div>
+            <h2 id="dialogTitle">新增项目</h2>
+            <p id="dialogStatus">状态会根据时间节点自动计算</p>
+          </div>
+          <button type="button" id="closeDialogBtn" class="icon-button">关闭</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-section"><span>项目类型</span></div>
+          <input name="seq" type="hidden" />
+          <label>项目类型<input name="category" required /></label>
+          <label>资料负责人<input name="manager" /></label>
+          <label>镇区<input name="district" /></label>
+
+          <div class="form-section"><span>合同名称</span></div>
+          <label>总包合同/项目编号<input name="contract_no" readonly /></label>
+          <div class="wide contract-name-action-row">
+            <label>总包合同名称<input name="contract_name" list="contractNameOptions" readonly /></label>
+            <button type="button" class="button secondary" data-open-contract-picker>添加合同</button>
+          </div>
+
+          <div class="form-section"><span>项目名称</span></div>
+          <label class="wide">总包工程名称<input name="project_name" /></label>
+          <label class="wide">乙方项目名称<input name="our_project_name" /></label>
+
+          <div class="form-section"><span>时间节点</span></div>
+          <label>合同签订时间<input name="contract_date" type="date" /></label>
+          <label>开工时间<input name="start_date" type="date" /></label>
+          <label>完工时间<input name="finish_date" type="date" /></label>
+          <label>验收时间<input name="accept_date" type="date" /></label>
+          <label>送审时间<input name="audit_date" type="date" /></label>
+
+          <div class="form-section"><span>资料与备注</span></div>
+          <label class="wide path-field">
+            <span>文件夹路径</span>
+            <div class="path-control">
+              <input name="folder_path" placeholder="可粘贴路径，或点击右侧选择文件夹" />
+              <button type="button" id="selectFolderPathBtn" class="button secondary">选择文件夹</button>
+            </div>
+          </label>
+          <label class="wide">备注<textarea name="note" rows="3"></textarea></label>
+        </div>
+
+        <div class="dialog-actions">
+          <button type="button" id="deleteBtn" class="button danger">删除</button>
+          <div class="spacer"></div>
+          <button type="button" id="copyPathBtn" class="button secondary">复制路径</button>
+          <button type="button" id="openFolderBtn" class="button secondary">打开文件夹</button>
+          <button type="submit" class="button primary">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="costDialog">
+      <form id="costForm" method="dialog">
+        <div class="dialog-head">
+          <div>
+            <h2 id="costDialogTitle">编辑成本记录</h2>
+            <p id="costDialogStatus">修改后会同步刷新成本统计</p>
+          </div>
+          <button type="button" id="closeCostDialogBtn" class="icon-button">关闭</button>
+        </div>
+
+        <div class="form-grid">
+          <input name="source_sheet" type="hidden" value="成本台账" />
+          <input name="seq" type="hidden" />
+
+          <div class="form-section"><span>项目分类</span></div>
+          <label>施工类型<input name="construction_type" /></label>
+          <label>项目类型<input name="project_type" /></label>
+          <label>完成月份<input name="completion_month" /></label>
+
+          <div class="form-section"><span>项目基本信息</span></div>
+          <label>总包单位<input name="main_unit" /></label>
+          <label>分包单位<input name="subcontractor" /></label>
+          <label>合同编号<input name="contract_no" readonly /></label>
+          <div class="wide contract-name-action-row">
+            <label>合同名称<input name="contract_name" list="contractNameOptions" readonly /></label>
+            <button type="button" class="button secondary" data-open-contract-picker>添加合同</button>
+          </div>
+          <label class="wide">项目名称<input name="project_name" /></label>
+          <label class="half-wide">完工工程量<textarea name="quantity_detail" rows="3" data-cost-sync-textarea></textarea></label>
+          <label class="half-wide">人材机消耗<textarea name="labor_machine_cost" rows="3" data-cost-sync-textarea></textarea></label>
+
+          <div class="form-section"><span>成本金额</span></div>
+          <label>成本金额<input name="cost_amount" type="number" step="0.01" /></label>
+          <label>预算金额<input name="budget_amount" type="number" step="0.01" /></label>
+          <label>盈亏金额<input name="profit_amount" type="number" step="0.01" /></label>
+
+          <div class="form-section"><span>附件与备注</span></div>
+          <label class="wide path-field">
+            <span>附件路径</span>
+            <div class="path-control">
+              <input name="attachment_path" placeholder="可粘贴路径，或点击右侧选择附件" />
+              <button type="button" id="selectAttachmentPathBtn" class="button secondary">选择附件</button>
+            </div>
+          </label>
+          <label class="wide">备注<textarea name="note" rows="3"></textarea></label>
+        </div>
+
+        <div class="dialog-actions">
+          <div class="spacer"></div>
+          <button type="button" id="costOpenAttachmentBtn" class="button secondary">打开附件</button>
+          <button type="submit" class="button primary">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="invoiceDialog">
+      <form id="invoiceForm" method="dialog">
+        <div class="dialog-head">
+          <div>
+            <h2 id="invoiceDialogTitle">新增开票</h2>
+            <p id="invoiceDialogStatus">填写项目名称后，可自动带出合同编号和合同名称</p>
+          </div>
+          <button type="button" id="closeInvoiceDialogBtn" class="icon-button">关闭</button>
+        </div>
+
+        <div class="form-grid">
+          <input name="source_sheet" type="hidden" value="开票台账" />
+
+          <div class="form-section"><span>合同名称</span></div>
+          <label>合同编号<input name="contract_no" readonly /></label>
+          <div class="wide contract-name-action-row">
+            <label>合同名称<input name="contract_name" list="contractNameOptions" readonly /></label>
+            <button type="button" class="button secondary" data-open-contract-picker>添加合同</button>
+          </div>
+
+          <div class="form-section"><span>分包单位立项合同</span></div>
+          <label class="wide">分包单位立项合同<input name="contract_ref" /></label>
+
+          <div class="form-section"><span>项目名称</span></div>
+          <label class="wide">项目名称<input name="project_name" /></label>
+
+          <div class="form-section"><span>开票信息</span></div>
+          <label>业主单位<input name="owner_unit" /></label>
+          <label>分包单位<input name="subcontractor" /></label>
+          <label>开票地点<input name="location" /></label>
+          <label>项目类别<input name="project_type" /></label>
+
+          <div class="form-section"><span>开票金额</span></div>
+          <label>开票时间<input name="submit_invoice_date" type="date" /></label>
+          <label>开票金额<input name="invoice_amount" type="number" step="0.01" /></label>
+          <label>劳务工资金额<input name="labor_wage_amount" type="number" step="0.01" /></label>
+          <label>税额<input name="tax_amount" type="number" step="0.01" /></label>
+
+          <div class="form-section"><span>请款金额</span></div>
+          <label>请款时间<input name="request_time" type="date" /></label>
+          <label>请款金额<input name="request_amount" type="number" step="0.01" /></label>
+
+          <div class="form-section"><span>到账金额</span></div>
+          <label>到账时间<input name="received_time" type="date" /></label>
+          <label>到账金额<input name="received_amount" type="number" step="0.01" /></label>
+          <label>劳务已到账<input name="labor_received_amount" type="number" step="0.01" /></label>
+
+          <div class="form-section"><span>剩余质保金金额和未开票未收款金额</span></div>
+          <label>质保金金额<input name="retention_amount" type="number" step="0.01" /></label>
+          <label>质保金请款时间<input name="retention_request_time" type="date" /></label>
+          <label>质保金到账<input name="retention_received_amount" type="number" step="0.01" /></label>
+          <label>质保金到账时间<input name="retention_received_time" type="date" /></label>
+          <label>剩余开票金额<input name="remaining_invoice_amount" type="number" step="0.01" /></label>
+          <label>未开未收<input name="uninvoiced_unreceived_amount" type="number" step="0.01" /></label>
+          <label class="wide">备注<textarea name="note" rows="3"></textarea></label>
+        </div>
+
+        <div class="dialog-actions">
+          <div class="spacer"></div>
+          <button type="submit" class="button primary">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="contractPickerDialog" class="contract-picker-dialog">
+      <form id="contractPickerForm" method="dialog">
+        <div class="dialog-head">
+          <div>
+            <h2>添加关联合同</h2>
+            <p>只能选择合同台账中的合同，或选择留空。</p>
+          </div>
+          <button type="button" id="contractPickerBackTopBtn" class="icon-button">返回</button>
+        </div>
+
+        <div class="contract-picker-body">
+          <label class="wide">
+            <span>搜索合同</span>
+            <input id="contractPickerSearch" placeholder="输入合同编号或合同名称搜索" autocomplete="off" />
+          </label>
+          <div id="contractPickerResults" class="contract-picker-results"></div>
+        </div>
+
+        <div class="dialog-actions">
+          <div class="spacer"></div>
+          <button type="button" id="contractPickerBackBtn" class="button secondary">返回</button>
+          <button type="button" id="contractPickerConfirmBtn" class="button primary">确认</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="viewDialog">
+      <div class="dialog-head">
+        <div>
+          <h2 id="viewTitle">项目详情</h2>
+          <p id="viewSubtitle">查看当前登记信息</p>
+        </div>
+        <button type="button" id="closeViewBtn" class="icon-button">关闭</button>
+      </div>
+      <div id="viewDetails" class="detail-grid"></div>
+      <div class="dialog-actions">
+        <button type="button" id="viewOpenFolderBtn" class="button secondary">打开文件夹</button>
+        <div class="spacer"></div>
+        <button type="button" id="viewEditBtn" class="button primary">修改</button>
+      </div>
+    </dialog>
+
+    <datalist id="contractNameOptions"></datalist>
+    <datalist id="contractSearchOptions"></datalist>
+    <div id="contractSearchPreview" class="contract-search-preview" hidden></div>
+    <div id="toast" class="toast" hidden></div>
+    <style id="final-containment-polish-v32">
+      html,
+      body,
+      button,
+      input,
+      select,
+      textarea,
+      table,
+      dialog {
+        font-family: SimSun, "宋体", serif !important;
+        letter-spacing: 0 !important;
+      }
+
+      .side-tab.active,
+      .side-tab:hover.active,
+      .side-nav .side-tab.active,
+      .side-tab[data-module="contract"].active,
+      .side-tab[data-module="project"].active,
+      .side-tab[data-module="proposal"].active,
+      .side-tab[data-module="cost"].active,
+      .side-tab[data-module="invoice"].active {
+        background: #fff !important;
+        color: #0f4f9e !important;
+        box-shadow: inset 3px 0 0 #2563eb !important;
+        transform: none !important;
+      }
+
+      .side-tab.active span {
+        color: #0f4f9e !important;
+        font-weight: 500 !important;
+      }
+
+      .button,
+      .icon-button,
+      .row-action,
+      .link-button,
+      .stats-detail-btn,
+      .project-filter-button,
+      .invoice-flow-choice label {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        vertical-align: middle !important;
+      }
+
+      .software-shell[data-module="project"] .project-category-panel {
+        padding: 16px 18px 18px !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        background: #fff !important;
+      }
+
+      .software-shell[data-module="project"] .project-category-table,
+      .software-shell[data-module="project"] .project-status-donut-panel {
+        border: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+      }
+
+      .software-shell[data-module="project"] .project-status-donut-panel {
+        grid-template-columns: minmax(220px, 4fr) minmax(336px, 6fr) !important;
+        column-gap: clamp(24px, 4vw, 64px) !important;
+        min-height: 216px !important;
+        padding: 12px 24px !important;
+        overflow: hidden !important;
+      }
+
+      .software-shell[data-module="project"] .project-status-donut {
+        width: min(292px, 100%) !important;
+        height: 204px !important;
+        overflow: visible !important;
+      }
+
+      .software-shell[data-module="project"] .project-status-list {
+        width: min(392px, 100%) !important;
+        min-width: 0 !important;
+        gap: 6px !important;
+      }
+
+      .software-shell[data-module="project"] .project-status-list-row {
+        grid-template-columns: 14px minmax(72px, 1fr) minmax(54px, 72px) minmax(42px, 58px) !important;
+        gap: 10px !important;
+        min-height: 28px !important;
+        padding: 5px 8px !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+
+      .software-shell[data-module="project"] .project-status-list-row strong,
+      .software-shell[data-module="project"] .project-status-list-row em,
+      .flow-node-card em {
+        font-family: Consolas, "Courier New", SimSun, "宋体", monospace !important;
+        font-variant-numeric: tabular-nums !important;
+      }
+
+      .invoice-flow-dialog,
+      .project-flow-dialog {
+        width: min(1080px, calc(100vw - 56px)) !important;
+        max-width: calc(100vw - 40px) !important;
+        max-height: calc(100dvh - 40px) !important;
+        overflow: hidden !important;
+      }
+
+      dialog[open] {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+
+      .invoice-flow-body,
+      .project-flow-body {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        overflow: auto !important;
+        padding: 16px 24px !important;
+      }
+
+      .invoice-flow-preview,
+      .project-flow-preview,
+      .invoice-flow-timeline,
+      .project-flow-timeline,
+      .flow-node {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+      }
+
+      .flow-node-card {
+        box-sizing: border-box !important;
+        grid-template-columns: minmax(150px, 1fr) minmax(128px, 180px) minmax(118px, 164px) !important;
+        gap: 10px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+      }
+
+      .flow-node-card strong,
+      .flow-node-card span,
+      .flow-node-card em {
+        min-width: 0 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+      }
+
+      .flow-node-card em {
+        text-align: right !important;
+      }
+
+      .software-shell[data-module="contract"] .ledger-table:not(.no-sticky-actions) th:nth-last-child(2),
+      .software-shell[data-module="contract"] .ledger-table:not(.no-sticky-actions) td:nth-last-child(2),
+      .software-shell[data-module="contract"] .ledger-table:not(.no-sticky-actions) th:last-child,
+      .software-shell[data-module="contract"] .ledger-table:not(.no-sticky-actions) td:last-child {
+        background: #fff !important;
+      }
+
+      .software-shell[data-module="contract"] .ledger-table:not(.no-sticky-actions) th:nth-last-child(3),
+      .software-shell[data-module="contract"] .ledger-table:not(.no-sticky-actions) td:nth-last-child(3) {
+        position: sticky !important;
+        right: calc(var(--actions-column-width) + var(--folder-column-width) + 8px) !important;
+        width: 190px !important;
+        min-width: 190px !important;
+        max-width: 190px !important;
+        z-index: 25 !important;
+        background: #fff !important;
+        text-align: right !important;
+        box-shadow: -12px 0 16px rgba(255, 255, 255, .94), -1px 0 0 rgba(225, 235, 248, .8) !important;
+      }
+
+      .software-shell[data-module="contract"] .ledger-table:not(.no-sticky-actions) th:nth-last-child(2) {
+        box-shadow: -12px 0 16px rgba(255, 255, 255, .94), -1px 0 0 rgba(210, 225, 244, .7) !important;
+      }
+
+      .software-shell[data-module="contract"] .ledger-table:not(.no-sticky-actions) td:nth-last-child(2) {
+        box-shadow: -12px 0 16px rgba(255, 255, 255, .94), -1px 0 0 rgba(225, 235, 248, .8) !important;
+      }
+
+      @media (max-width: 1180px) {
+        .software-shell[data-module="project"] .project-status-donut-panel {
+          grid-template-columns: minmax(190px, 4fr) minmax(300px, 6fr) !important;
+          column-gap: 20px !important;
+          padding: 12px 16px !important;
+        }
+
+        .software-shell[data-module="project"] .project-status-donut {
+          width: min(248px, 100%) !important;
+          height: 188px !important;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .software-shell[data-module="project"] .project-status-donut-panel,
+        .flow-node-card {
+          grid-template-columns: 1fr !important;
+        }
+
+        .software-shell[data-module="project"] .project-status-list {
+          justify-self: center !important;
+          width: min(392px, 100%) !important;
+        }
+
+        .flow-node-card em {
+          text-align: left !important;
+        }
+      }
+    </style>
+    <style id="final-ledger-filter-and-chart-v37">
+      html,
+      body,
+      button,
+      input,
+      select,
+      textarea,
+      table,
+      dialog {
+        font-family: SimSun, "宋体", serif !important;
+      }
+
+      #categoryTabs,
+      #statusCheckTabs {
+        display: none !important;
+      }
+
+      .filter-top-row {
+        justify-content: flex-end !important;
+        align-items: center !important;
+        min-height: 54px !important;
+      }
+
+      .filter-row {
+        display: grid !important;
+        grid-template-columns: minmax(320px, 1fr) 148px 148px auto !important;
+        align-items: center !important;
+        gap: 12px !important;
+      }
+
+      #unitFilter,
+      #statusFilter {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 40px !important;
+        padding: 0 36px 0 14px !important;
+        border: 1px solid #cfe0f6 !important;
+        border-radius: 10px !important;
+        background-color: #fff !important;
+        color: #0f2f5c !important;
+        font-size: 15px !important;
+        line-height: 40px !important;
+        box-sizing: border-box !important;
+      }
+
+      .project-status-donut-panel.project-status-bars-layout {
+        display: grid !important;
+        grid-template-columns: 150px minmax(0, 1fr) !important;
+        gap: 18px !important;
+        min-height: 246px !important;
+        padding: 14px 18px !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        overflow: hidden !important;
+      }
+
+      .project-chart-category-panel {
+        align-self: stretch !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        min-width: 0 !important;
+        max-height: 232px !important;
+        padding: 4px 2px 4px 0 !important;
+        overflow: auto !important;
+      }
+
+      .project-chart-check {
+        display: grid !important;
+        grid-template-columns: 18px minmax(0, 1fr) auto !important;
+        align-items: center !important;
+        gap: 8px !important;
+        min-height: 34px !important;
+        padding: 0 10px !important;
+        border: 1px solid #d9e8fb !important;
+        border-radius: 10px !important;
+        background: #fff !important;
+        color: #12345b !important;
+        cursor: pointer !important;
+        box-sizing: border-box !important;
+      }
+
+      .project-chart-check.active {
+        border-color: #b8d4ff !important;
+        background: #f4f8ff !important;
+      }
+
+      .project-chart-check input {
+        appearance: none !important;
+        width: 15px !important;
+        height: 15px !important;
+        margin: 0 !important;
+        border: 1px solid #c4d7ef !important;
+        border-radius: 5px !important;
+        background: #e9f0f8 !important;
+        box-sizing: border-box !important;
+      }
+
+      .project-chart-check input:checked {
+        border-color: #2563eb !important;
+        background: #2563eb !important;
+        box-shadow: inset 0 0 0 3px #2563eb !important;
+      }
+
+      .project-chart-check span {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        font-size: 14px !important;
+      }
+
+      .project-chart-check strong {
+        font-family: Consolas, "Courier New", SimSun, "宋体", monospace !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        color: #0f4f9e !important;
+      }
+
+      .project-status-bars-wrap {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 230px !important;
+        align-items: center !important;
+        gap: 20px !important;
+        min-width: 0 !important;
+      }
+
+      .project-status-bars {
+        width: 100% !important;
+        height: 232px !important;
+        min-width: 0 !important;
+      }
+
+      .project-status-bars-legend {
+        width: 100% !important;
+        min-width: 0 !important;
+        gap: 6px !important;
+      }
+
+      .project-status-bars-legend .project-status-list-row {
+        grid-template-columns: 12px minmax(58px, 1fr) 48px 46px !important;
+        min-height: 28px !important;
+        padding: 4px 6px !important;
+        border: 0 !important;
+        background: transparent !important;
+      }
+
+      .project-status-list-row.is-hovered,
+      .project-status-bars-legend .project-status-list-row:hover {
+        background: #f4f8ff !important;
+        border-radius: 8px !important;
+      }
+
+      .project-status-bar-fallback {
+        display: grid !important;
+        grid-template-columns: 70px minmax(0, 1fr) 44px 42px !important;
+        align-items: center !important;
+        gap: 10px !important;
+        min-height: 34px !important;
+        color: #173b67 !important;
+      }
+
+      .project-status-bar-fallback i {
+        display: block !important;
+        width: var(--w) !important;
+        height: 15px !important;
+        border-radius: 999px !important;
+        background: #ef4444 !important;
+      }
+
+      .project-status-bar-fallback strong,
+      .project-status-bar-fallback em {
+        font-family: Consolas, "Courier New", SimSun, "宋体", monospace !important;
+        color: #b42323 !important;
+        font-style: normal !important;
+      }
+
+      .ledger-finance-board {
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+
+      .ledger-finance-board .ledger-overview-kpis,
+      .ledger-finance-board .ledger-finance-chart {
+        display: none !important;
+      }
+
+      .ledger-finance-table {
+        width: 100% !important;
+        overflow: hidden !important;
+        border-radius: 10px !important;
+      }
+
+      .ledger-finance-table .category-row {
+        min-height: 38px !important;
+        padding: 0 14px !important;
+      }
+
+      .ledger-finance-table .category-row.total {
+        background: #eef5ff !important;
+        color: #0f4f9e !important;
+        font-weight: 600 !important;
+      }
+
+      .ledger-finance-empty {
+        grid-column: 1 / -1 !important;
+        padding: 28px 0 !important;
+        text-align: center !important;
+        color: #6b7f9a !important;
+      }
+
+      @media (max-width: 1180px) {
+        .filter-row {
+          grid-template-columns: minmax(260px, 1fr) 132px 132px auto !important;
+        }
+
+        .project-status-donut-panel.project-status-bars-layout {
+          grid-template-columns: 136px minmax(0, 1fr) !important;
+          gap: 14px !important;
+        }
+
+        .project-status-bars-wrap {
+          grid-template-columns: minmax(0, 1fr) 198px !important;
+          gap: 12px !important;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .filter-row,
+        .project-status-donut-panel.project-status-bars-layout,
+        .project-status-bars-wrap {
+          grid-template-columns: 1fr !important;
+        }
+
+        .project-chart-category-panel {
+          max-height: 140px !important;
+        }
+      }
+    </style>
+    <style id="final-sidebar-flow-polish-v38">
+      .sidebar {
+        width: 166px !important;
+        min-width: 166px !important;
+        border-right: 1px solid #e2e8f0 !important;
+        background: #fff !important;
+      }
+
+      .brand-block {
+        padding: 14px 12px 12px !important;
+        border-bottom: 1px solid #eef2f7 !important;
+      }
+
+      .brand-block h1 {
+        color: #0f172a !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+      }
+
+      .brand-block p,
+      .side-tab small,
+      .sidebar-card,
+      .sidebar-footer,
+      .side-nav::before {
+        display: none !important;
+      }
+
+      .side-nav {
+        display: grid !important;
+        gap: 4px !important;
+        padding: 12px 8px !important;
+      }
+
+      .side-tab {
+        position: relative !important;
+        display: grid !important;
+        grid-template-columns: 22px minmax(0, 1fr) !important;
+        align-items: center !important;
+        gap: 8px !important;
+        min-height: 34px !important;
+        padding: 6px 10px !important;
+        border: 0 !important;
+        border-radius: 8px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: #475569 !important;
+        transform: none !important;
+        transition: background 120ms ease, color 120ms ease !important;
+      }
+
+      .side-tab::after {
+        content: "" !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 7px !important;
+        bottom: 7px !important;
+        width: 3px !important;
+        border-radius: 999px !important;
+        background: transparent !important;
+      }
+
+      .side-tab::before {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 20px !important;
+        height: 20px !important;
+        border-radius: 6px !important;
+        background: #f1f5f9 !important;
+        color: #64748b !important;
+        font-family: SimSun, "宋体", serif !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+      }
+
+      .side-tab[data-module="contract"]::before { content: "合" !important; }
+      .side-tab[data-module="project"]::before { content: "项" !important; }
+      .side-tab[data-module="proposal"]::before { content: "立" !important; }
+      .side-tab[data-module="cost"]::before { content: "本" !important; }
+      .side-tab[data-module="invoice"]::before { content: "票" !important; }
+
+      .side-tab span {
+        min-width: 0 !important;
+        color: inherit !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+      }
+
+      .side-tab:hover {
+        background: #f8fafc !important;
+        color: #0f4f9e !important;
+      }
+
+      .side-tab.active,
+      .side-tab:hover.active,
+      .side-nav .side-tab.active,
+      .side-tab[data-module="contract"].active,
+      .side-tab[data-module="project"].active,
+      .side-tab[data-module="proposal"].active,
+      .side-tab[data-module="cost"].active,
+      .side-tab[data-module="invoice"].active {
+        background: #eff6ff !important;
+        color: #0f4f9e !important;
+        box-shadow: none !important;
+      }
+
+      .side-tab.active::after {
+        background: #2563eb !important;
+      }
+
+      .side-tab.active::before {
+        background: #2563eb !important;
+        color: #fff !important;
+      }
+
+      .invoice-flow-dialog,
+      .project-flow-dialog {
+        width: min(980px, calc(100vw - 48px)) !important;
+        max-height: calc(100dvh - 36px) !important;
+        border: 1px solid #dbe7f6 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 22px 55px rgba(15, 23, 42, .18) !important;
+        background: #fff !important;
+        overflow: hidden !important;
+      }
+
+      .invoice-flow-dialog::backdrop,
+      .project-flow-dialog::backdrop {
+        background: rgba(15, 23, 42, .34) !important;
+        backdrop-filter: blur(2px) !important;
+      }
+
+      .invoice-flow-dialog .dialog-head,
+      .project-flow-dialog .dialog-head {
+        min-height: 72px !important;
+        padding: 18px 24px !important;
+        border-bottom: 1px solid #eef3fb !important;
+        background: #f8fbff !important;
+      }
+
+      .invoice-flow-dialog .dialog-head h2,
+      .project-flow-dialog .dialog-head h2 {
+        color: #0d2b52 !important;
+        font-size: 19px !important;
+        font-weight: 700 !important;
+      }
+
+      .invoice-flow-dialog .dialog-head p,
+      .project-flow-dialog .dialog-head p {
+        color: #436381 !important;
+        font-size: 13px !important;
+      }
+
+      .invoice-flow-body,
+      .project-flow-body {
+        padding: 18px 24px !important;
+        background: #fff !important;
+      }
+
+      .invoice-flow-section-title {
+        margin: 12px 0 10px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+      }
+
+      .invoice-flow-section-title strong {
+        color: #0d2b52 !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+      }
+
+      .invoice-flow-section-title span {
+        color: #7a8da3 !important;
+        font-size: 12px !important;
+      }
+
+      .invoice-flow-choice {
+        display: inline-grid !important;
+        grid-auto-flow: column !important;
+        gap: 14px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+      }
+
+      .invoice-flow-choice label {
+        display: inline-grid !important;
+        grid-template-columns: 22px auto !important;
+        align-items: center !important;
+        justify-content: start !important;
+        gap: 8px !important;
+        min-height: 34px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        color: #1e3a5f !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+      }
+
+      .invoice-flow-choice label input {
+        appearance: none !important;
+        width: 22px !important;
+        height: 22px !important;
+        margin: 0 !important;
+        border: 1px solid #cfd9e8 !important;
+        border-radius: 7px !important;
+        background: #e9eef5 !important;
+        box-shadow: none !important;
+      }
+
+      .invoice-flow-choice label input:checked {
+        border-color: #2563eb !important;
+        background: #2563eb !important;
+        box-shadow: inset 0 0 0 5px #2563eb !important;
+      }
+
+      .invoice-flow-choice label:has(input:checked) {
+        background: transparent !important;
+        color: #0f4f9e !important;
+      }
+
+      .invoice-flow-fields,
+      .project-flow-fields {
+        gap: 14px !important;
+      }
+
+      .invoice-flow-fields label,
+      .project-flow-fields label {
+        color: #24486f !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+      }
+
+      .invoice-flow-fields input,
+      .invoice-flow-fields select,
+      .project-flow-fields input,
+      .project-flow-fields select {
+        min-height: 42px !important;
+        border: 1px solid #d6e6fb !important;
+        border-radius: 10px !important;
+        background: #fff !important;
+        color: #0f2f5c !important;
+        font-size: 14px !important;
+      }
+
+      .invoice-flow-preview,
+      .project-flow-preview {
+        max-height: 260px !important;
+        padding: 14px 16px !important;
+        border: 1px solid #dbe7f6 !important;
+        border-radius: 12px !important;
+        background: #fff !important;
+        overflow: auto !important;
+      }
+
+      .invoice-flow-timeline,
+      .project-flow-timeline {
+        position: relative !important;
+        display: grid !important;
+        gap: 12px !important;
+        padding: 6px 0 6px 30px !important;
+        border: 0 !important;
+        background: transparent !important;
+      }
+
+      .invoice-flow-timeline::before,
+      .project-flow-timeline::before {
+        content: "" !important;
+        position: absolute !important;
+        left: 11px !important;
+        top: 18px !important;
+        bottom: 18px !important;
+        width: 1px !important;
+        background: #e2e8f0 !important;
+      }
+
+      .flow-node {
+        position: relative !important;
+        min-height: 48px !important;
+        padding: 0 !important;
+      }
+
+      .flow-node-dot {
+        position: absolute !important;
+        left: -24px !important;
+        top: 18px !important;
+        width: 12px !important;
+        height: 12px !important;
+        border: 3px solid #fff !important;
+        border-radius: 999px !important;
+        box-shadow: 0 0 0 1px rgba(37, 99, 235, .12) !important;
+      }
+
+      .flow-node.request .flow-node-dot,
+      .project-step-node.started .flow-node-dot {
+        background: #2563eb !important;
+      }
+
+      .flow-node.received .flow-node-dot,
+      .project-step-node.finished .flow-node-dot {
+        background: #10b981 !important;
+      }
+
+      .project-step-node.accepted .flow-node-dot { background: #f59e0b !important; }
+      .project-step-node.submitted .flow-node-dot { background: #8b5cf6 !important; }
+      .project-step-node.settled .flow-node-dot { background: #0f3f8a !important; }
+      .project-step-node.pending .flow-node-dot { background: #cbd5e1 !important; }
+
+      .flow-node-card {
+        display: grid !important;
+        grid-template-columns: minmax(180px, 1fr) minmax(170px, 220px) minmax(140px, 180px) !important;
+        align-items: center !important;
+        gap: 12px !important;
+        min-height: 42px !important;
+        padding: 8px 12px !important;
+        border: 1px solid #dbe7f6 !important;
+        border-radius: 12px !important;
+        background: #fff !important;
+        box-shadow: none !important;
+      }
+
+      .flow-node-card strong {
+        color: #0f4f9e !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+      }
+
+      .flow-node.received .flow-node-card strong,
+      .project-step-node.finished .flow-node-card strong {
+        color: #059669 !important;
+      }
+
+      .flow-node-card span,
+      .flow-node-card em {
+        color: #436381 !important;
+        font-size: 13px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+
+      .flow-node-card em {
+        color: #0f4f9e !important;
+        text-align: right !important;
+        font-family: Consolas, "Courier New", SimSun, "宋体", monospace !important;
+        font-style: normal !important;
+      }
+
+      .project-flow-steps {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+      }
+
+      .project-flow-step {
+        min-height: 70px !important;
+        padding: 12px !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        background: #f8fafc !important;
+      }
+
+      .project-flow-step.done {
+        background: #fff !important;
+        border-color: #bfdbfe !important;
+      }
+
+      .dialog-actions {
+        position: sticky !important;
+        bottom: 0 !important;
+        padding: 14px 24px !important;
+        border-top: 1px solid #eef3fb !important;
+        background: #fff !important;
+      }
+
+      @media (max-width: 900px) {
+        .flow-node-card,
+        .project-flow-steps {
+          grid-template-columns: 1fr !important;
+        }
+
+        .flow-node-card em {
+          text-align: left !important;
+        }
+      }
+    </style>
+    <script src="/static/assets/echarts.min.js?v=5.5.1"></script>
+    <script src="/static/app.js?v=20260619-rollback-cn-v30"></script>
+  </body>
+</html>
